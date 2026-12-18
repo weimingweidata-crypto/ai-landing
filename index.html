@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>别让企业AI白烧钱｜企业级 AI 落地防踩坑与 MVP 蓝图架构服务</title>
+  <meta name="description" content="10+年高并发与企业级AI架构师魏明伟：48小时交付企业定制AI生产架构蓝图、FinOps算力降本账本与可交互MVP原型，帮助企业降低60%-80%大模型成本，避开20万+试错大坑。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Official Google Cloud / Material 3 Light Enterprise Palette */
+      --bg-white: #ffffff;
+      --bg-subtle: #f8f9fa;
+      --bg-surface: #f1f3f4;
+      --border: #dadce0;
+      --border-light: #e8eaed;
+
+      --ink-900: #202124;
+      --ink-700: #3c4043;
+      --ink-500: #5f6368;
+      --ink-400: #80868b;
+
+      --g-blue: #1a73e8;
+      --g-blue-hover: #1557b0;
+      --g-blue-dark: #0b57d0;
+      --g-blue-tint: #e8f0fe;
+
+      --g-green: #188038;
+      --g-green-bright: #34a853;
+      --g-green-tint: #e6f4ea;
+
+      --g-yellow: #f9ab00;
+      --g-yellow-ink: #b06000;
+      --g-yellow-tint: #fef7e0;
+
+      --g-red: #d93025;
+      --g-red-bright: #ea4335;
+      --g-red-tint: #fce8e6;
+
+      --shadow-sm: 0 1px 2px rgba(60, 64, 67, 0.08), 0 1px 3px 1px rgba(60, 64, 67, 0.04);
+      --shadow-md: 0 4px 16px rgba(60, 64, 67, 0.08), 0 1px 3px rgba(60, 64, 67, 0.05);
+      --shadow-lg: 0 12px 36px rgba(26, 115, 232, 0.10), 0 4px 12px rgba(60, 64, 67, 0.06);
+
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --pill: 9999px;
+      --max-w: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-white);
+      color: var(--ink-900);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+
+    /* Google 4-color top micro bar */
+    .google-bar {
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        #4285f4 0%, #4285f4 25%,
+        #ea4335 25%, #ea4335 50%,
+        #fbbc04 50%, #fbbc04 75%,
+        #34a853 75%, #34a853 100%
+      );
+    }
+
+    /* Top Announcement Strip */
+    .announce-bar {
+      background: var(--g-blue-tint);
+      color: var(--g-blue-dark);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 16px;
+      text-align: center;
+      border-bottom: 1px solid rgba(26, 115, 232, 0.12);
+    }
+    .announce-bar a {
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      margin-left: 8px;
+    }
+
+    /* Sticky Google Cloud Enterprise Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-light);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--ink-900);
+      white-space: nowrap;
+    }
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      display: grid;
+      place-items: center;
+    }
+    .brand-sub {
+      font-weight: 500;
+      font-size: 13px;
+      color: var(--ink-500);
+      padding-left: 12px;
+      border-left: 1px solid var(--border);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-500);
+    }
+    .nav-links a {
+      padding: 6px 0;
+      position: relative;
+      transition: color 0.18s ease;
+    }
+    .nav-links a:hover { color: var(--g-blue); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons (Material 3 Pill Style) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--pill);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--g-blue);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(26, 115, 232, 0.3);
+    }
+    .btn-primary:hover {
+      background: var(--g-blue-hover);
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.28);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--bg-white);
+      color: var(--g-blue);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--g-blue-tint);
+      border-color: rgba(26, 115, 232, 0.35);
+    }
+    .btn-tonal {
+      background: var(--g-blue-tint);
+      color: var(--g-blue-dark);
+    }
+    .btn-tonal:hover {
+      background: #d2e3fc;
+    }
+    .btn-lg {
+      padding: 14px 28px;
+      font-size: 15px;
+    }
+
+    /* Chips / Eyebrows */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--pill);
+      background: var(--g-blue-tint);
+      color: var(--g-blue-dark);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--g-blue);
+    }
+
+    /* Hero Section with Bespoke Google Cloud Style 3D Isometric Background */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 84px 0 76px;
+      background-color: var(--bg-white);
+      background-image:
+        linear-gradient(90deg, #ffffff 0%, #ffffff 40%, rgba(255,255,255,0.78) 54%, rgba(255,255,255,0.04) 72%),
+        url("./assets/hero-bg.jpg");
+      background-size: cover;
+      background-position: right center;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .hero h1 {
+      font-size: clamp(34px, 4.4vw, 52px);
+      line-height: 1.16;
+      font-weight: 800;
+      color: var(--ink-900);
+      margin-bottom: 20px;
+    }
+    .hero h1 .accent {
+      color: var(--g-blue);
+    }
+    .hero-lead {
+      font-size: 17px;
+      color: var(--ink-500);
+      margin-bottom: 30px;
+      max-width: 600px;
+    }
+    .hero-lead strong {
+      color: var(--ink-900);
+      font-weight: 600;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+    .trust-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--ink-500);
+    }
+    .trust-checks span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .check-icon {
+      color: var(--g-green);
+      font-weight: 800;
+    }
+
+    /* Hero Right Visual Stage + Floating Glass Badges (lets 3D architecture shine) */
+    .hero-visual-stage {
+      position: relative;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+    .float-chip {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(218, 220, 224, 0.85);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 10px 28px rgba(26, 115, 232, 0.12), 0 2px 6px rgba(60, 64, 67, 0.06);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 280px;
+    }
+    .float-chip.top-left {
+      align-self: flex-start;
+      margin-top: 8px;
+    }
+    .float-chip.bottom-right {
+      align-self: flex-end;
+      margin-bottom: 6px;
+    }
+    .float-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .float-title { font-size: 14px; font-weight: 800; color: var(--ink-900); line-height: 1.25; }
+    .float-sub { font-size: 11.5px; color: var(--ink-500); }
+
+    /* 4-Column Google Cloud Benchmark Bar */
+    .benchmark-bar {
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--border-light);
+      padding: 26px 0;
+    }
+    .benchmark-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .bench-item {
+      padding: 4px 16px;
+      border-left: 3px solid var(--g-blue);
+    }
+    .bench-item.green { border-left-color: var(--g-green-bright); }
+    .bench-item.yellow { border-left-color: var(--g-yellow); }
+    .bench-item.red { border-left-color: var(--g-red-bright); }
+    .bench-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ink-900);
+      line-height: 1.2;
+    }
+    .bench-lbl {
+      font-size: 13px;
+      color: var(--ink-500);
+      margin-top: 4px;
+    }
+
+    /* Domain Credibility Strip */
+    .domain-strip {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      padding: 22px 0;
+    }
+    .domain-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .domain-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-400);
+    }
+    .domain-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .domain-pill {
+      background: var(--bg-white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--pill);
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-700);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+
+    /* Generic Sections */
+    section { padding: 76px 0; }
+    .bg-light { background: var(--bg-subtle); border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light); }
+    .sec-head {
+      max-width: 720px;
+      margin: 0 auto 48px;
+      text-align: center;
+    }
+    .sec-head h2 {
+      font-size: clamp(26px, 3.2vw, 38px);
+      line-height: 1.24;
+      font-weight: 800;
+      color: var(--ink-900);
+      margin-bottom: 12px;
+    }
+    .sec-head p {
+      font-size: 16px;
+      color: var(--ink-500);
+    }
+
+    /* Pain Points Cards (Google Material Cards) */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+    .m-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      transition: box-shadow 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
+    }
+    .m-card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border);
+      transform: translateY(-2px);
+    }
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .icon-red { background: var(--g-red-tint); color: var(--g-red); }
+    .icon-yellow { background: var(--g-yellow-tint); color: var(--g-yellow-ink); }
+    .icon-blue { background: var(--g-blue-tint); color: var(--g-blue); }
+    .icon-green { background: var(--g-green-tint); color: var(--g-green); }
+
+    .m-card h3 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--ink-900);
+    }
+    .m-card p {
+      font-size: 14.5px;
+      color: var(--ink-500);
+    }
+    .solution-line {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--g-blue-dark);
+    }
+
+    /* Google Cloud Pricing Calculator Style FinOps Widget */
+    .calc-shell {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-md);
+    }
+    .preset-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .preset-bar span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-500);
+      margin-right: 4px;
+    }
+    .preset-btn {
+      padding: 6px 14px;
+      border-radius: var(--pill);
+      border: 1px solid var(--border);
+      background: var(--bg-white);
+      color: var(--ink-700);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover, .preset-btn.active {
+      background: var(--g-blue-tint);
+      color: var(--g-blue-dark);
+      border-color: var(--g-blue);
+      font-weight: 600;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .slider-block { margin-bottom: 24px; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: var(--ink-700);
+      font-weight: 500;
+    }
+    .slider-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--g-blue);
+      background: var(--g-blue-tint);
+      padding: 3px 12px;
+      border-radius: var(--pill);
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--g-blue);
+      cursor: pointer;
+    }
+    .check-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink-700);
+      padding: 12px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .check-option input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--g-blue);
+    }
+
+    .calc-summary {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 28px;
+    }
+    .bar-compare { margin-bottom: 20px; }
+    .bar-item { margin-bottom: 14px; }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: var(--ink-500);
+    }
+    .bar-track {
+      height: 12px;
+      background: #e8eaed;
+      border-radius: var(--pill);
+      overflow: hidden;
+    }
+    .bar-fill-old { height: 100%; width: 100%; background: var(--g-red-bright); border-radius: var(--pill); }
+    .bar-fill-new { height: 100%; width: 12%; background: var(--g-green-bright); border-radius: var(--pill); transition: width 0.25s ease; }
+
+    .saving-highlight {
+      background: var(--g-green-tint);
+      border: 1px solid rgba(24, 128, 56, 0.22);
+      border-radius: 14px;
+      padding: 18px 20px;
+      text-align: center;
+    }
+    .saving-highlight .lbl {
+      font-size: 13px;
+      color: var(--g-green);
+      font-weight: 600;
+    }
+    .saving-highlight .big-save {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--g-green);
+      margin: 4px 0;
+    }
+    .saving-highlight .sub-roi {
+      font-size: 12.5px;
+      color: var(--ink-700);
+    }
+
+    /* Google Cloud Reference Architecture Blueprint */
+    .blueprint-canvas {
+      background-color: var(--bg-white);
+      background-image: radial-gradient(#dadce0 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+    .arch-zone {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--g-blue);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(60, 64, 67, 0.05);
+    }
+    .arch-zone.zone-security { border-left-color: var(--g-red-bright); }
+    .arch-zone.zone-core { border-left-color: var(--g-blue); }
+    .arch-zone.zone-route { border-left-color: var(--g-green-bright); }
+    .arch-zone.zone-data { border-left-color: var(--g-yellow); margin-bottom: 0; }
+
+    .zone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .zone-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .zone-sla {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-500);
+      background: var(--bg-subtle);
+      padding: 3px 10px;
+      border-radius: var(--pill);
+      border: 1px solid var(--border-light);
+    }
+    .module-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .mod-pill {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-700);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .tier-bars { margin-top: 8px; display: grid; gap: 8px; }
+    .tier-row { display: flex; align-items: center; gap: 12px; font-size: 12.5px; }
+    .tier-name { width: 128px; font-weight: 600; color: var(--ink-700); flex-shrink: 0; }
+    .tier-track { flex: 1; background: var(--bg-surface); height: 24px; border-radius: 6px; overflow: hidden; }
+    .tier-fill {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding-left: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* 48h Sprint Deliverables */
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: var(--pill);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--g-blue-tint);
+      color: var(--g-blue-dark);
+      margin-bottom: 14px;
+    }
+
+    /* #PRICING — Google Workspace / Google Cloud Consulting 3-Tier Pricing Section */
+    .pricing-section {
+      position: relative;
+      background-color: var(--bg-subtle);
+      background-image:
+        linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(248,249,250,0.48) 100%),
+        url("./assets/pricing-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      border-top: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+    }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .p-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .p-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+    .p-card.featured {
+      border: 2px solid var(--g-blue);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      transform: translateY(-6px);
+    }
+    .p-card.featured:hover {
+      transform: translateY(-9px);
+    }
+    .popular-ribbon {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--g-blue);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 16px;
+      border-radius: var(--pill);
+      white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(26, 115, 232, 0.28);
+    }
+    .p-tier {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--g-blue);
+      margin-bottom: 6px;
+    }
+    .p-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--ink-900);
+      margin-bottom: 8px;
+    }
+    .p-desc {
+      font-size: 13.5px;
+      color: var(--ink-500);
+      min-height: 44px;
+      margin-bottom: 20px;
+    }
+    .p-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .p-price {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--ink-900);
+      letter-spacing: -0.03em;
+    }
+    .p-card.featured .p-price { color: var(--g-blue); }
+    .p-orig {
+      font-size: 16px;
+      color: var(--ink-400);
+      text-decoration: line-through;
+    }
+    .p-unit {
+      font-size: 14px;
+      color: var(--ink-500);
+    }
+    .p-note {
+      font-size: 12px;
+      color: var(--g-green);
+      font-weight: 600;
+      min-height: 20px;
+      margin-bottom: 20px;
+    }
+    .p-features {
+      list-style: none;
+      margin-bottom: 24px;
+      flex: 1;
+      border-top: 1px solid var(--border-light);
+      padding-top: 18px;
+    }
+    .p-features li {
+      font-size: 13.5px;
+      color: var(--ink-700);
+      margin-bottom: 11px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+    .p-features li b { color: var(--ink-900); }
+    .p-features .tick {
+      color: var(--g-green);
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .refund-shield {
+      background: var(--g-green-tint);
+      border: 1px solid rgba(24, 128, 56, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #0d5324;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    /* Direct Contact Strip under Pricing */
+    .contact-strip {
+      margin-top: 32px;
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .contact-strip-info h4 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-900);
+      margin-bottom: 4px;
+    }
+    .contact-strip-info p {
+      font-size: 13.5px;
+      color: var(--ink-500);
+    }
+    .contact-btns {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* FAQ Accordion */
+    .faq-wrap { max-width: 820px; margin: 0 auto; }
+    details {
+      background: var(--bg-white);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 12px;
+      transition: border-color 0.18s ease;
+    }
+    details[open] {
+      border-color: var(--g-blue);
+      box-shadow: var(--shadow-sm);
+    }
+    summary {
+      font-weight: 700;
+      font-size: 15.5px;
+      color: var(--ink-900);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+";
+      font-size: 20px;
+      color: var(--g-blue);
+      font-weight: 500;
+    }
+    details[open] summary::after { content: "−"; }
+    details p {
+      margin-top: 12px;
+      font-size: 14.5px;
+      color: var(--ink-500);
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-light);
+      padding: 44px 0;
+      font-size: 13.5px;
+      color: var(--ink-500);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* Toast */
+    .copy-toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink-900);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 12px 22px;
+      border-radius: var(--pill);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .nav-links, .brand-sub { display: none; }
+      .hero {
+        background-image:
+          linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.86) 100%),
+          url("./assets/hero-bg.jpg");
+      }
+      .hero-visual-stage { display: none; }
+      .hero-grid, .calc-grid, .pricing-grid, .benchmark-grid, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .p-card.featured { transform: none; }
+      .p-card.featured:hover { transform: translateY(-3px); }
+    }
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .hero { padding: 48px 0 44px; }
+      .calc-shell { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Signature 4-Color Accent Line -->
+  <div class="google-bar"></div>
+
+  <!-- Top Announcement -->
+  <div class="announce-bar">
+    <span>别让企业 AI 白烧钱 · 本期 ¥999 种子共创席位仅开放前 5 名（聊完觉得不值 100% 当场全额退款）</span>
+    <a href="#pricing">查看方案与档期 →</a>
+  </div>
+
+  <!-- Sticky Enterprise Header -->
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="9" height="9" rx="2.5" fill="#4285F4"/>
+            <rect x="13" y="2" width="9" height="9" rx="2.5" fill="#EA4335"/>
+            <rect x="2" y="13" width="9" height="9" rx="2.5" fill="#FBBC04"/>
+            <rect x="13" y="13" width="9" height="9" rx="2.5" fill="#34A853"/>
+          </svg>
+        </span>
+        <span>魏明伟</span>
+        <span class="brand-sub">Enterprise AI Architecture</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#pain">常见盲区</a>
+        <a href="#calc">算力降本测算</a>
+        <a href="#arch">五层参考架构</a>
+        <a href="#deliverables">48h 交付标准</a>
+        <a href="#pricing">服务方案与定价</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn btn-secondary" onclick="copyText('18518410604', '已复制微信号/电话：18518410604（添加请备注：AI诊断）')">复制微信号</button>
+        <a href="#pricing" class="btn btn-primary">预约 15 分钟初聊</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            别让企业AI白烧钱 · 10+ 年高并发 × 企业级 AI 中台架构师
+          </div>
+          <h1>
+            48 小时拍板你的<br/>
+            <span class="accent">企业级 AI 落地蓝图</span>
+          </h1>
+          <p class="hero-lead">
+            在盲目投入 20 万+ 买套壳 SaaS、招高薪团队或委托外包之前，先用一次标准化架构冲刺完成拍板：<strong>业务砍伪需求 + 老系统安全对接蓝图 + FinOps 算力账本 + 可点击 MVP 原型</strong>。
+          </p>
+          <div class="hero-ctas">
+            <a href="#pricing" class="btn btn-primary btn-lg">查看 ¥999 种子共创方案</a>
+            <a href="#calc" class="btn btn-secondary btn-lg">在线测算能省多少算力费</a>
+          </div>
+          <div class="trust-checks">
+            <span><b class="check-icon">✓</b> 不满意 100% 当场全退</span>
+            <span><b class="check-icon">✓</b> 诊断费可全额抵扣后续开发</span>
+            <span><b class="check-icon">✓</b> 支持签署企业 NDA 保密协议</span>
+          </div>
+        </div>
+
+        <!-- Right Stage: showcases the bespoke 3D Google Cloud isometric glass architecture with subtle floating glass chips -->
+        <aside class="hero-visual-stage" aria-label="生产级架构实测亮点">
+          <div class="float-chip top-left">
+            <div class="float-dot" style="background:var(--g-green-tint);color:var(--g-green);">↓70%</div>
+            <div>
+              <div class="float-title">3B / 14B / 72B 智能路由</div>
+              <div class="float-sub">实测降低 60%~80% 算力账单</div>
+            </div>
+          </div>
+
+          <div class="float-chip bottom-right">
+            <div class="float-dot" style="background:var(--g-blue-tint);color:var(--g-blue);">ROI</div>
+            <div>
+              <div class="float-title">投入产出比 1 : 6.8</div>
+              <div class="float-sub">Hybrid RAG 准确率 92%+ · SLA 99.9%</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4-Column Google Cloud Benchmark Strip -->
+    <div class="benchmark-bar">
+      <div class="container benchmark-grid">
+        <div class="bench-item green">
+          <div class="bench-val">60%~80%</div>
+          <div class="bench-lbl">多模型分级路由算力成本直降</div>
+        </div>
+        <div class="bench-item">
+          <div class="bench-val">1 : 6.8</div>
+          <div class="bench-lbl">企业级 AI 实测 ROI（行业均值 1:2.5）</div>
+        </div>
+        <div class="bench-item yellow">
+          <div class="bench-val">92%+</div>
+          <div class="bench-lbl">Hybrid RAG + Rerank 事实准确率</div>
+        </div>
+        <div class="bench-item red">
+          <div class="bench-val">99.9%</div>
+          <div class="bench-lbl">千万级高并发可用性 · P99 &lt; 3s</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Industry Credibility Strip -->
+    <div class="domain-strip">
+      <div class="container domain-inner">
+        <span class="domain-label">10+ 年一线实战行业底座</span>
+        <div class="domain-items">
+          <span class="domain-pill">物流供应链与实时调度（跨越速运）</span>
+          <span class="domain-pill">大宗贸易与 B2B 电商中台（中联钢信）</span>
+          <span class="domain-pill">企培 SaaS 百倍瞬时洪峰架构（绚星智慧）</span>
+          <span class="domain-pill">医疗 PACS / HIS 内网系统集成</span>
+          <span class="domain-pill">AIBOX 企业智能中台 0-1-2 交付</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pain Points -->
+    <section id="pain">
+      <div class="container">
+        <div class="sec-head">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> 为什么 90% 的 AI 项目停在演示阶段？</div>
+          <h2>避开从“炫酷 Demo”到“生产上线”的 4 个致命断层</h2>
+          <p>AI 可以快速生成演示代码，但无法自动替企业的权限安全、老系统集成、并发稳定性和算力账单兜底。</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="m-card">
+            <div class="icon-box icon-red">01</div>
+            <h3>方向盲目：花 20 万做了一堆不赚钱的伪需求</h3>
+            <p>听完概念课就想搞“全公司大一统全能助手”，战线拉长半年，客服、销售、审单等核心业务却迟迟见不到真实产出。</p>
+            <div class="solution-line">→ 破局标准：60 分钟砍掉 80% 伪需求，锁定 14 天能回本的单一高价值切入点</div>
+          </div>
+
+          <div class="m-card">
+            <div class="icon-box icon-yellow">02</div>
+            <h3>上线翻车：回答幻觉胡编，甚至越权泄露机密</h3>
+            <p>直接把 PDF 粗暴切片塞进开源框架，专有名词搜不出、模型自由编造报价，不同部门员工还能越权查出敏感数据。</p>
+            <div class="solution-line">→ 破局标准：Hybrid RAG 混合检索 + Rerank 精排 + RBAC 权限下沉至检索层</div>
+          </div>
+
+          <div class="m-card">
+            <div class="icon-box icon-blue">03</div>
+            <h3>账单失控：无脑全调旗舰大模型，越用越亏钱</h3>
+            <p>把占 80% 的简单寒暄、固定查询与占 5% 的复杂推理全部丢给最贵的大模型，月底 API 与 GPU 账单直接吃光业务毛利。</p>
+            <div class="solution-line">→ 破局标准：3B / 14B / 72B 意图分级路由 + 语义缓存，实测直降 60%~80% 成本</div>
+          </div>
+
+          <div class="m-card">
+            <div class="icon-box icon-green">04</div>
+            <h3>孤岛吃灰：买的套壳 SaaS 接不进现有老系统</h3>
+            <p>通用 AI 工具与企业现有的 ERP、CRM、OA、企微、钉钉完全割裂，员工多开一个网页的意愿为零，上线即闲置。</p>
+            <div class="solution-line">→ 破局标准：MCP 标准工具网关安全打通老系统 + 关键写操作人工确认（HITL）</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive FinOps Calculator (Google Cloud Calculator Style) -->
+    <section id="calc" class="bg-light">
+      <div class="container">
+        <div class="sec-head">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> FinOps 算力成本在线测算</div>
+          <h2>算一笔明白账：架构优化每年能省多少预算？</h2>
+          <p>选择你的业务流量规模，实时对比“粗放调用单一旗舰模型”与“生产级三级模型路由”的真实算力开销。</p>
+        </div>
+
+        <div class="calc-shell">
+          <div class="preset-bar">
+            <span>快速选择企业规模预设：</span>
+            <button class="preset-btn" onclick="applyPreset(2000, 0.03, this)">初创验证 MVP（2,000 次/天）</button>
+            <button class="preset-btn active" onclick="applyPreset(10000, 0.03, this)">中型企业知识库/客服（1万次/天）</button>
+            <button class="preset-btn" onclick="applyPreset(50000, 0.03, this)">成长型 SaaS 平台（5万次/天）</button>
+            <button class="preset-btn" onclick="applyPreset(150000, 0.03, this)">高频业务智能中台（15万次/天）</button>
+          </div>
+
+          <div class="calc-grid">
+            <div>
+              <div class="slider-block">
+                <div class="slider-head">
+                  <span>预计每日 AI 请求调用量</span>
+                  <span class="slider-val" id="reqLabel">10,000 次 / 天</span>
+                </div>
+                <input id="reqSlider" type="range" min="1000" max="200000" step="1000" value="10000" />
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-head">
+                  <span>旗舰大模型单次调用均价（按 ~2,500 Tokens 计）</span>
+                  <span class="slider-val" id="priceLabel">¥0.030 / 次</span>
+                </div>
+                <input id="priceSlider" type="range" min="0.01" max="0.08" step="0.005" value="0.03" />
+              </div>
+
+              <label class="check-option">
+                <input id="cacheToggle" type="checkbox" checked />
+                <span>启用 <strong>30% 高频问答语义缓存</strong>（Redis + 向量高置信命中，0 Token 消耗毫秒返回）</span>
+              </label>
+
+              <p style="font-size:12.5px;color:var(--ink-400);margin-top:14px;">
+                * 测算基准源自千万级用户平台实测分布：80% 高频简单意图路由至 3B 轻量模型，15% 路由至 14B 中型模型，仅 5% 复杂决策调用旗舰大模型。
+              </p>
+            </div>
+
+            <div class="calc-summary">
+              <div class="bar-compare">
+                <div class="bar-item">
+                  <div class="bar-meta">
+                    <span>粗放方案（100% 旗舰模型）月度账单</span>
+                    <strong style="color:var(--g-red);font-size:16px;" id="oldMonth">¥9,000 / 月</strong>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill-old"></div></div>
+                </div>
+
+                <div class="bar-item">
+                  <div class="bar-meta">
+                    <span>三级路由 + 缓存优化后月度账单</span>
+                    <strong style="color:var(--g-green);font-size:18px;" id="newMonth">¥966 / 月</strong>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill-new" id="newBar"></div></div>
+                </div>
+              </div>
+
+              <div class="saving-highlight">
+                <div class="lbl" id="savePct">综合算力成本直降 89.3%</div>
+                <div class="big-save" id="yearSave">年省 ¥96,408</div>
+                <div class="sub-roi" id="paybackHint">仅算力节省一项，约 4 天即可收回 ¥999 蓝图诊断投入</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Google Cloud Reference Architecture Blueprint -->
+    <section id="arch">
+      <div class="container">
+        <div class="sec-head">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> 企业级参考架构（脱敏示范）</div>
+          <h2>五层高可用 AI 生产落地架构标准</h2>
+          <p>你在 48 小时交付包中拿到的不是几页空泛建议，而是可直接交给研发或外包团队按图施工的生产级蓝图。</p>
+        </div>
+
+        <div class="blueprint-canvas">
+          <div class="arch-zone">
+            <div class="zone-header">
+              <div class="zone-title"><span>Layer 01 · 全渠道业务嵌入层（Edge &amp; Workspace Entry）</span></div>
+              <span class="zone-sla">零习惯切换成本 · SSE 流式首字 &lt; 1.5s</span>
+            </div>
+            <div class="module-pills">
+              <span class="mod-pill">企业微信 / 钉钉 / 飞书侧边栏嵌入</span>
+              <span class="mod-pill">现有 ERP / CRM / 工单系统插件</span>
+              <span class="mod-pill">Web / 小程序双向流式网关</span>
+              <span class="mod-pill">CDN 与多线智能调度</span>
+            </div>
+          </div>
+
+          <div class="arch-zone zone-security">
+            <div class="zone-header">
+              <div class="zone-title"><span>Layer 02 · 安全网关与合规护栏层（Security &amp; Governance Gateway）</span></div>
+              <span class="zone-sla">数据零越权 · 敏感信息不出域</span>
+            </div>
+            <div class="module-pills">
+              <span class="mod-pill">OAuth2 / 企业 SSO 单点登录</span>
+              <span class="mod-pill">RBAC / 多租户检索级权限隔离</span>
+              <span class="mod-pill">PII 客户隐私正则+NER 自动脱敏</span>
+              <span class="mod-pill">Prompt 注入防御与输出合规护栏</span>
+              <span class="mod-pill">部门级 Token 预算熔断器</span>
+            </div>
+          </div>
+
+          <div class="arch-zone zone-core">
+            <div class="zone-header">
+              <div class="zone-title"><span>Layer 03 · AI 平台核心编排引擎（AI Platform Core）</span></div>
+              <span class="zone-sla">Hybrid RAG 准确率 92%+ · 状态可控</span>
+            </div>
+            <div class="module-pills">
+              <span class="mod-pill">Intent Classifier 智能复杂度路由</span>
+              <span class="mod-pill">Hybrid RAG（向量 + BM25 + Cross-Encoder 重排）</span>
+              <span class="mod-pill">Multi-Agent &amp; 状态机确定性编排</span>
+              <span class="mod-pill">MCP 企业工具注册中心（限流/幂等/人工确认 HITL）</span>
+              <span class="mod-pill">三级分层记忆（Redis热记忆 + PG摘要 + 向量长期记忆）</span>
+              <span class="mod-pill">OpenTelemetry 全链路审计与 FinOps 分摊看板</span>
+            </div>
+          </div>
+
+          <div class="arch-zone zone-route">
+            <div class="zone-header">
+              <div class="zone-title"><span>Layer 04 · 多模型分级路由与推理层（Model Routing &amp; FinOps Lever）</span></div>
+              <span class="zone-sla">多厂商主备自动降级 · SLA 99.9%</span>
+            </div>
+            <div class="tier-bars">
+              <div class="tier-row">
+                <span class="tier-name">3B 轻量级模型</span>
+                <div class="tier-track"><div class="tier-fill" style="width:80%;background:#188038;">承接 80% 高频简单请求 · 仅占 20% 算力成本</div></div>
+              </div>
+              <div class="tier-row">
+                <span class="tier-name">14B 中型主力模型</span>
+                <div class="tier-track"><div class="tier-fill" style="width:42%;background:#1a73e8;">承接 15% 中等业务任务 · 占 50% 成本</div></div>
+              </div>
+              <div class="tier-row">
+                <span class="tier-name">72B / 旗舰大模型</span>
+                <div class="tier-track"><div class="tier-fill" style="width:28%;background:#e37400;">承接 5% 复杂决策推理 · 占 30% 成本</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="arch-zone zone-data">
+            <div class="zone-header">
+              <div class="zone-title"><span>Layer 05 · 数据底座与企业老系统连接器（Data &amp; Legacy Connectors）</span></div>
+              <span class="zone-sla">读写分离 · 异步削峰保护老库</span>
+            </div>
+            <div class="module-pills">
+              <span class="mod-pill">SAP / 金蝶 / 用友 ERP 只读适配器</span>
+              <span class="mod-pill">Salesforce / 自研 CRM &amp; HIS 接口</span>
+              <span class="mod-pill">PostgreSQL + Redis Cluster + Milvus 向量库</span>
+              <span class="mod-pill">Kafka / MQ 异步削峰与 Badcase 回流飞轮</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 48-Hour Deliverables -->
+    <section id="deliverables" class="bg-light">
+      <div class="container">
+        <div class="sec-head">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> 标准化 48 小时冲刺交付</div>
+          <h2>收款 48 小时内，直接交付 4 项可拍板资产</h2>
+          <p>内部有团队可直接照图研发；内部无技术可直接用作招人标准与外包防忽悠验收标尺。</p>
+        </div>
+
+        <div class="grid-4">
+          <div class="m-card">
+            <span class="step-num">交付物 01 · T+12h</span>
+            <h3>60 分钟 1v1 业务拆解</h3>
+            <p>直击业务核心链路，帮你砍掉 80% 烧钱无产出的伪需求，锁定 1 个 14~30 天可见效的黄金切入点。</p>
+          </div>
+
+          <div class="m-card">
+            <span class="step-num">交付物 02 · T+36h</span>
+            <h3>定制架构与老系统蓝图</h3>
+            <p>输出专属架构图，明确知识库清洗策略、RBAC 权限隔离机制，以及与现有 ERP/CRM/企微/钉钉的对接方案。</p>
+          </div>
+
+          <div class="m-card">
+            <span class="step-num">交付物 03 · T+36h</span>
+            <h3>FinOps 成本与 ROI 账本</h3>
+            <p>精准核算初期与增长期的月度 Token/服务器真实开销、分级路由省钱方案、人力替代账与预计回本周期。</p>
+          </div>
+
+          <div class="m-card" style="border-color:rgba(26,115,232,0.45);background:#f8fbff;">
+            <span class="step-num" style="background:var(--g-blue);color:#fff;">核心杀手锏 · T+48h</span>
+            <h3>可点击 MVP 交互原型</h3>
+            <p>告别纸上谈兵 PPT——直接用 AI Coding 敲出核心业务流程的<strong>可交互演示原型链接</strong>，砸钱开发前先亲眼看到成品。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- #PRICING — Google Official 3-Tier Enterprise Pricing Section -->
+    <section id="pricing" class="pricing-section">
+      <div class="container">
+        <div class="sec-head">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> 透明阶梯式合作模式</div>
+          <h2>先用极小成本把方向和原型拍板，再决定是否深度开发</h2>
+          <p>坚持“先蓝图、后施工”，彻底消除传统软件外包需求扯皮、预算失控与烂尾风险。</p>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Tier 1: Free Discovery -->
+          <div class="p-card">
+            <div class="p-tier">Step 01 · 零门槛把脉</div>
+            <div class="p-title">15 分钟架构初诊</div>
+            <p class="p-desc">适合尚不确定业务场景是否适合上 AI，希望先快速验证可行性的企业老板与负责人。</p>
+            <div class="p-price-row">
+              <span class="p-price">¥0</span>
+              <span class="p-unit">/ 15 分钟语音</span>
+            </div>
+            <div class="p-note">若现阶段不适合上 AI，直接劝退帮你省钱</div>
+            <ul class="p-features">
+              <li><span class="tick">✓</span><span><b>15 分钟</b> 1v1 痛点快速把脉与可行性判断</span></li>
+              <li><span class="tick">✓</span><span>点出当前方案最容易踩的 <b>1~2 个核心死坑</b></span></li>
+              <li><span class="tick">✓</span><span>免费赠送<b>《企业 AI 上线前 10 项避坑排查表》</b></span></li>
+              <li><span class="tick">✓</span><span>零推销压力，合适再进入 48h 蓝图冲刺</span></li>
+            </ul>
+            <button class="btn btn-secondary btn-lg" style="width:100%;" onclick="copyText('18518410604', '已复制微信：18518410604，添加请备注「15分钟初聊 + 行业」')">
+              免费预约 15 分钟初聊
+            </button>
+          </div>
+
+          <!-- Tier 2: Featured Hero MVP Blueprint -->
+          <div class="p-card featured">
+            <div class="popular-ribbon">★ 首推方案 · 本期种子共创仅余 5 席</div>
+            <div class="p-tier">Step 02 · 48 小时极速拍板</div>
+            <div class="p-title">AI 落地防踩坑与 MVP 蓝图包</div>
+            <p class="p-desc">适合准备启动 AI 项目、卡在 Demo 无法上线或账单过高的企业决策者与创业者。</p>
+            <div class="p-price-row">
+              <span class="p-price">¥999</span>
+              <span class="p-orig">¥2,999</span>
+              <span class="p-unit">/ 次（种子价）</span>
+            </div>
+            <div class="p-note">可 100% 全额抵扣后续 V1.0 落地开发费用</div>
+            <ul class="p-features">
+              <li><span class="tick">✓</span><span><b>60 分钟</b> 1v1 深度业务拆解，砍掉 80% 伪需求</span></li>
+              <li><span class="tick">✓</span><span><b>定制生产级架构图</b>与 ERP/CRM/企微打通方案</span></li>
+              <li><span class="tick">✓</span><span><b>FinOps 算力账本</b>（三级路由降本 60%~80% 测算）</span></li>
+              <li><span class="tick">✓</span><span><b>可点击 MVP 交互原型链接</b>（AI Coding 实机演示）</span></li>
+              <li><span class="tick">✓</span><span><b>14 天落地排期表</b> + 交付后 <b>7 天</b>微信免费答疑</span></li>
+            </ul>
+            <div class="refund-shield">
+              <strong>🛡️ 100% 零风险退款保障：</strong><br/>
+              60 分钟拆解聊完若觉得不值 ¥999，当场全额原路退回，已聊思路与架构草图免费赠送。
+            </div>
+            <button class="btn btn-primary btn-lg" style="width:100%;" onclick="copyText('18518410604', '已复制微信：18518410604，添加请备注「999蓝图 + 行业」锁定种子席位')">
+              立即锁定 ¥999 种子席位
+            </button>
+          </div>
+
+          <!-- Tier 3: 0-1-2 Turnkey Delivery / Fractional CTO -->
+          <div class="p-card">
+            <div class="p-tier">Step 03 · 0-1-2 生产级包办</div>
+            <div class="p-title">V1.0 极速落地交付 / 外部 CTO</div>
+            <p class="p-desc">适合蓝图与原型确认后内部缺少 AI 架构与全栈人手，希望快速拿可用生产系统的团队。</p>
+            <div class="p-price-row">
+              <span class="p-price">¥2万~8万</span>
+              <span class="p-unit">/ 按明确边界打包</span>
+            </div>
+            <div class="p-note">亦支持 ¥5,000~10,000/月 兼职外部架构顾问</div>
+            <ul class="p-features">
+              <li><span class="tick">✓</span><span>严格按已确认原型边界，<b>14~21 天极速上线 V1.0</b></span></li>
+              <li><span class="tick">✓</span><span>Hybrid RAG + RBAC 权限下沉 + 老系统安全对接</span></li>
+              <li><span class="tick">✓</span><span>多模型网关、预算熔断与云端/私有化容器部署</span></li>
+              <li><span class="tick">✓</span><span><b>50% 启动 + 50% 验收</b>里程碑付款，源码全归甲方</span></li>
+              <li><span class="tick">✓</span><span>上线后 <b>30 天免费线上护航</b>与内部团队移交培训</span></li>
+            </ul>
+            <button class="btn btn-tonal btn-lg" style="width:100%;" onclick="copyText('18518410604', '已复制微信：18518410604，建议先从 15 分钟初聊或 48h 蓝图对齐需求边界')">
+              咨询 V1.0 极速交付档期
+            </button>
+          </div>
+        </div>
+
+        <!-- Direct Contact Bar -->
+        <div class="contact-strip">
+          <div class="contact-strip-info">
+            <h4>直接联系架构师本人（无销售中介传话，直接与交付负责人对话）</h4>
+            <p>微信 / 电话：<strong>18518410604</strong>（添加请备注「<strong>AI诊断 + 你的行业</strong>」）｜ 邮箱：<strong>weimingweicom@sina.com</strong></p>
+          </div>
+          <div class="contact-btns">
+            <button class="btn btn-primary" onclick="copyText('18518410604', '已复制微信号/手机号：18518410604')">📋 一键复制微信 / 电话</button>
+            <button class="btn btn-secondary" onclick="copyText('weimingweicom@sina.com', '已复制邮箱：weimingweicom@sina.com')">✉️ 复制工作邮箱</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About & FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="sec-head">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> 常见疑问解答</div>
+          <h2>合作前你可能关心的几个关键问题</h2>
+        </div>
+
+        <div class="faq-wrap">
+          <details open>
+            <summary>为什么种子共创价只要 ¥999？有什么附加条件吗？</summary>
+            <p>正式服务定价为 ¥2,999/次。本期开放前 5 个 ¥999 种子席位，唯一条件是交付满意后，允许我将方案彻底隐去公司名与敏感数据后作为脱敏架构案例展示，并麻烦给 2 句真实体验反馈。满 5 单后立即阶梯恢复至 ¥1,999 与 ¥2,999。</p>
+          </details>
+
+          <details>
+            <summary>我们公司目前没有专职程序员，买这份 48 小时蓝图包有用吗？</summary>
+            <p>反而最有价值。非技术老板是外包公司和套壳 SaaS 代理商最容易收割的人群。拿到《定制架构图 + 真实成本账本 + 可点击原型》后，你就拥有了明确的“招人考题”与“外包防忽悠验收标准”，能直接避开 10~30 万的盲目试错坑。</p>
+          </details>
+
+          <details>
+            <summary>涉及公司内部业务流程和老系统结构，数据安全如何保障？</summary>
+            <p>48 小时蓝图诊断阶段不需要你提供任何客户隐私明文数据、核心商业底价或生产库写权限，仅针对业务链路、系统接口形态与并发体量进行架构设计。合作前可随时签署正式保密协议（NDA）。</p>
+          </details>
+
+          <details>
+            <summary>和传统软件外包公司或个人兼职程序员相比，你的核心区别是什么？</summary>
+            <p>传统外包靠堆人天赚钱，往往需要你喂一份厚厚的需求文档，做半年交出一堆跑不通业务的脆弱代码；而我拥有 10+ 年千万级高并发架构（物流、大宗B2B、企培、医疗）与企业级 AIBOX 智能中台从 0-1-2 独立创收数百万的实战经验，直接对“生产可用性、数据安全、算力 ROI 和商业闭环”负责。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:var(--ink-900);">魏明伟 · 企业级 AI 落地架构与 0-1-2 极速交付</strong><br/>
+        <span>别让企业 AI 白烧钱 · 北京 / 远程全国支持</span>
+      </div>
+      <div>
+        微信/电话：18518410604 &nbsp;|&nbsp; 邮箱：weimingweicom@sina.com
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="copy-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const reqSlider = document.getElementById('reqSlider');
+    const priceSlider = document.getElementById('priceSlider');
+    const cacheToggle = document.getElementById('cacheToggle');
+
+    function fmt(n) {
+      return '¥' + Math.round(n).toLocaleString('zh-CN');
+    }
+
+    function recalc() {
+      const req = Number(reqSlider.value);
+      const flagship = Number(priceSlider.value);
+      const useCache = cacheToggle.checked;
+
+      document.getElementById('reqLabel').textContent = req.toLocaleString('zh-CN') + ' 次 / 天';
+      document.getElementById('priceLabel').textContent = '¥' + flagship.toFixed(3) + ' / 次';
+
+      // Production benchmark ratios: 80% -> 3B (~6.7% cost), 15% -> 14B (~33.3% cost), 5% -> 72B/Flagship (100% cost)
+      const routedUnit = flagship * (0.80 * 0.067 + 0.15 * 0.333 + 0.05 * 1.0);
+      const oldMonthly = req * flagship * 30;
+      let newMonthly = req * routedUnit * 30;
+      if (useCache) newMonthly *= 0.70;
+
+      const monthlySaving = Math.max(1, oldMonthly - newMonthly);
+      const yearSaving = monthlySaving * 12;
+      const pct = ((oldMonthly - newMonthly) / oldMonthly) * 100;
+      const barWidth = Math.max(6, Math.min(100, (newMonthly / oldMonthly) * 100));
+      const paybackDays = Math.max(1, Math.ceil(999 / (monthlySaving / 30)));
+
+      document.getElementById('oldMonth').textContent = fmt(oldMonthly) + ' / 月';
+      document.getElementById('newMonth').textContent = fmt(newMonthly) + ' / 月';
+      document.getElementById('newBar').style.width = barWidth.toFixed(1) + '%';
+      document.getElementById('yearSave').textContent = '年省 ' + fmt(yearSaving);
+      document.getElementById('savePct').textContent = '综合算力成本直降 ' + pct.toFixed(1) + '%';
+      document.getElementById('paybackHint').textContent =
+        paybackDays <= 30
+          ? '仅算力节省一项，上线约 ' + paybackDays + ' 天即可省回 ¥999 蓝图诊断费'
+          : '叠加人工替代与避开外包试错，首月即可数倍收回诊断投入';
+    }
+
+    function applyPreset(req, price, btn) {
+      reqSlider.value = req;
+      priceSlider.value = price;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      recalc();
+    }
+
+    reqSlider.addEventListener('input', () => {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      recalc();
+    });
+    priceSlider.addEventListener('input', recalc);
+    cacheToggle.addEventListener('change', recalc);
+    recalc();
+
+    function copyText(val, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).catch(() => {});
+      }
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
+</html>
