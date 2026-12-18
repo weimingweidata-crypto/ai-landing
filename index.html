@@ -144,21 +144,27 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 26px;
+      gap: clamp(14px, 1.8vw, 24px);
       font-size: 14px;
       font-weight: 500;
       color: var(--ink-500);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .nav-links a {
       padding: 6px 0;
       position: relative;
       transition: color 0.18s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .nav-links a:hover { color: var(--g-blue); }
     .nav-actions {
       display: flex;
       align-items: center;
       gap: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Buttons (Material 3 Pill Style) */
@@ -942,8 +948,10 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    @media (max-width: 1220px) {
+      .brand-sub { display: none; }
+    }
     @media (max-width: 960px) {
-      .nav-links, .brand-sub { display: none; }
       .hero {
         background-image:
           linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.86) 100%),
@@ -953,6 +961,9 @@
       .hero-grid, .calc-grid, .pricing-grid, .benchmark-grid, .grid-3, .grid-4 { grid-template-columns: 1fr; }
       .p-card.featured { transform: none; }
       .p-card.featured:hover { transform: translateY(-3px); }
+    }
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
     }
     @media (max-width: 680px) {
       .grid-2 { grid-template-columns: 1fr; }
