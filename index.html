@@ -965,6 +965,22 @@
     @media (max-width: 900px) {
       .nav-links { display: none; }
     }
+
+    /* Executive PDF Print Polish */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header { position: static !important; }
+      .nav-links, .nav-actions, .copy-toast { display: none !important; }
+      .m-card, .p-card, .arch-zone, .calc-shell, .contact-strip, details {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      section { padding: 36px 0 !important; }
+      .hero { padding: 44px 0 36px !important; }
+    }
     @media (max-width: 680px) {
       .grid-2 { grid-template-columns: 1fr; }
       .hero { padding: 48px 0 44px; }
